@@ -1,0 +1,447 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.screen { display: none; }
+.screen.active { display: block; }
+.app-wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
+.login-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 2rem; margin-top: 1rem; }
+.login-logo { text-align: center; margin-bottom: 1.5rem; }
+.login-logo .icon { width: 52px; height: 52px; background: var(--color-background-info); border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.login-logo h2 { font-size: 18px; font-weight: 500; margin-top: 12px; }
+.login-logo p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+.field-wrap { margin-bottom: 1rem; }
+.field-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; display: block; }
+select.full, input.full { width: 100%; height: 40px; padding: 0 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 14px; }
+.btn-primary { width: 100%; height: 40px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.err-msg { font-size: 13px; color: var(--color-text-danger); margin-top: 8px; text-align: center; min-height: 18px; }
+.loading-state { text-align: center; padding: 20px; color: var(--color-text-secondary); font-size: 13px; }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--color-border-secondary); border-top-color: var(--color-text-primary); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); position: sticky; top: 0; z-index: 10; }
+.topbar-name { font-size: 15px; font-weight: 500; }
+.topbar-sub { font-size: 12px; color: var(--color-text-secondary); }
+.logout-btn { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 12px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
+.refresh-btn { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 10px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 8px; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 500; line-height: 1; }
+.stat-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 3px; }
+.stat-open .stat-num { color: var(--color-text-warning); }
+.stat-closed .stat-num { color: var(--color-text-success); }
+.tabs { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.tab { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+.tab.active { color: var(--color-text-primary); border-bottom: 2px solid var(--color-text-primary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.filter-bar { padding: 10px 16px; display: flex; gap: 6px; }
+.filter-bar select { flex: 1; height: 32px; font-size: 12px; padding: 0 8px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); }
+.ticket-list { padding: 0 16px 80px; }
+.ticket-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px; margin-bottom: 8px; cursor: pointer; }
+.ticket-card:hover { border-color: var(--color-border-primary); }
+.tc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.tc-name { font-size: 13px; font-weight: 500; line-height: 1.3; flex: 1; }
+.status-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; font-weight: 500; }
+.badge-open { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-closed { background: var(--color-background-success); color: var(--color-text-success); }
+.tc-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.tc-tag { font-size: 11px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 3px; }
+.cat-offline { color: var(--color-text-danger); }
+.cat-pickup { color: var(--color-text-info); }
+.cat-replenish { color: var(--color-text-warning); }
+.cat-preventive { color: var(--color-text-success); }
+.detail-wrap { padding: 0 16px 80px; }
+.detail-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 12px; }
+.detail-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.detail-id { font-size: 12px; color: var(--color-text-tertiary); font-family: var(--font-mono); }
+.detail-rows { margin-top: 12px; }
+.detail-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+.detail-row:last-child { border-bottom: none; }
+.dr-label { color: var(--color-text-secondary); }
+.dr-val { font-weight: 500; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 16px 0 8px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 5px; }
+.form-group select, .form-group textarea { width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 13px; font-family: var(--font-sans); }
+.form-group select { height: 36px; padding: 0 10px; }
+.form-group textarea { padding: 8px 10px; resize: vertical; min-height: 70px; }
+.action-btns { display: flex; gap: 8px; margin-top: 4px; }
+.btn-close { flex: 1; height: 38px; background: #16a34a; color: white; border: none; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; }
+.btn-link { flex: 1; height: 38px; background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; color: var(--color-text-primary); cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.btn-map { width: 100%; height: 38px; margin-top: 8px; background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; color: var(--color-text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.map-frame { padding: 12px 16px 80px; }
+.map-pins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+.map-pin { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 8px 10px; font-size: 12px; cursor: pointer; }
+.map-pin-name { font-weight: 500; line-height: 1.2; margin-bottom: 2px; }
+.map-pin-cat { font-size: 11px; }
+.btn-open-maps { width: 100%; margin-top: 12px; height: 38px; background: var(--color-background-info); color: var(--color-text-info); border: none; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.already-closed { background: var(--color-background-success); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-success); text-align: center; margin-bottom: 12px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--color-text-primary); color: var(--color-background-primary); padding: 8px 18px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity 0.3s; z-index: 100; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--color-text-secondary); font-size: 13px; }
+.live-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-text-success); background: var(--color-background-success); padding: 2px 8px; border-radius: 20px; margin-top: 4px; }
+.live-dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.pb-low { color: var(--color-text-danger); }
+.pb-mid { color: var(--color-text-warning); }
+.pb-ok { color: var(--color-text-success); }
+</style>
+
+<h2 class="sr-only">Aplikasi Teknisi Lapangan — data live dari Google Sheets</h2>
+
+<div id="screen-login" class="screen active">
+  <div class="app-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="icon"><i class="ti ti-device-mobile" style="font-size:24px;color:var(--color-text-info)" aria-hidden="true"></i></div>
+        <h2>Field Technician</h2>
+        <p>Dispatch Today — Live App</p>
+        <div class="live-badge"><span class="live-dot"></span> Terhubung ke Google Sheets</div>
+      </div>
+      <div class="field-wrap">
+        <label class="field-label">Pilih nama teknisi</label>
+        <select class="full" id="sel-tech">
+          <option value="">-- Pilih nama --</option>
+        </select>
+      </div>
+      <div class="field-wrap">
+        <label class="field-label">Password</label>
+        <input class="full" type="password" id="inp-pass" placeholder="Masukkan password" />
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="doLogin()">
+        <span id="btn-login-text">Masuk</span>
+      </button>
+      <div class="err-msg" id="err-msg"></div>
+      <p style="font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-top:12px">Password = nama teknisi (huruf kecil)</p>
+    </div>
+  </div>
+</div>
+
+<div id="screen-main" class="screen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-name" id="tb-name">-</div>
+      <div class="topbar-sub" id="tb-loc">-</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="refresh-btn" onclick="refreshData()" title="Refresh data"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="st-total">-</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-card stat-open"><div class="stat-num" id="st-open">-</div><div class="stat-lbl">Open</div></div>
+    <div class="stat-card stat-closed"><div class="stat-num" id="st-closed">-</div><div class="stat-lbl">Closed</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('list',this)"><i class="ti ti-list" style="font-size:13px" aria-hidden="true"></i> Tiket</div>
+    <div class="tab" onclick="switchTab('map',this)"><i class="ti ti-map-pin" style="font-size:13px" aria-hidden="true"></i> Peta</div>
+  </div>
+  <div id="tab-list" class="tab-content active">
+    <div class="filter-bar">
+      <select id="filt-status" onchange="renderList()">
+        <option value="">Semua status</option>
+        <option value="Open">Open</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <select id="filt-cat" onchange="renderList()">
+        <option value="">Semua kategori</option>
+        <option value="Offline >1day">Offline &gt;1day</option>
+        <option value="Pickup">Pickup</option>
+        <option value="Replenish PB">Replenish PB</option>
+        <option value="Preventive">Preventive</option>
+      </select>
+    </div>
+    <div class="ticket-list" id="ticket-list"><div class="loading-state"><span class="spinner"></span>Memuat tiket...</div></div>
+  </div>
+  <div id="tab-map" class="tab-content">
+    <div class="map-frame">
+      <p style="font-size:13px;color:var(--color-text-secondary)">Tiket Open milikmu hari ini</p>
+      <div class="map-pins" id="map-pins"></div>
+      <button class="btn-open-maps" onclick="openAllMaps()"><i class="ti ti-map" aria-hidden="true"></i> Buka semua lokasi di Google Maps</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-detail" class="screen">
+  <div class="topbar">
+    <div><div class="topbar-name">Detail Tiket</div></div>
+    <button class="logout-btn" onclick="showMain()">← Kembali</button>
+  </div>
+  <div class="detail-wrap" id="detail-wrap"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEETS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR7w8YOcnZ7r9jBhqaFebXh0fIVg1P_v-vC7Bq9gcSW_dQcGVth68VDM7u8xzq_NwIHwPiv8Nsa36Fk/pub?gid=1981614453&single=true&output=csv';
+
+let allData = [];
+let userTickets = [];
+let currentUser = null;
+let localStatus = {};
+let localSolution = {};
+let localIssueCat = {};
+let techPasswords = {};
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = parseCSVLine(lines[0]);
+  return lines.slice(1).map(line => {
+    const vals = parseCSVLine(line);
+    const obj = {};
+    headers.forEach((h, i) => obj[h.trim()] = (vals[i] || '').trim());
+    return obj;
+  }).filter(r => r['tsmtID'] || r['TECHNICIAN']);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; }
+    else if (c === ',' && !inQ) { result.push(cur); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur);
+  return result;
+}
+
+async function loadSheetData() {
+  try {
+    const res = await fetch(SHEETS_CSV + '&t=' + Date.now());
+    if (!res.ok) throw new Error('fetch failed');
+    const text = await res.text();
+    allData = parseCSV(text);
+    const techs = [...new Set(allData.map(r => r['TECHNICIAN']).filter(Boolean))].sort();
+    techPasswords = {};
+    techs.forEach(t => { techPasswords[t] = t.toLowerCase(); });
+    const sel = document.getElementById('sel-tech');
+    sel.innerHTML = '<option value="">-- Pilih nama --</option>' + techs.map(t => `<option value="${t}">${t}</option>`).join('');
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function doLogin() {
+  const tech = document.getElementById('sel-tech').value;
+  const pass = document.getElementById('inp-pass').value;
+  const err = document.getElementById('err-msg');
+  const btn = document.getElementById('btn-login');
+  const btnTxt = document.getElementById('btn-login-text');
+  if (!tech) { err.textContent = 'Pilih nama teknisi dulu'; return; }
+  btn.disabled = true;
+  btnTxt.innerHTML = '<span class="spinner"></span>Loading data...';
+  const ok = await loadSheetData();
+  if (!ok) { err.textContent = 'Gagal memuat data. Cek koneksi internet.'; btn.disabled = false; btnTxt.textContent = 'Masuk'; return; }
+  if (pass !== techPasswords[tech]) { err.textContent = 'Password salah'; btn.disabled = false; btnTxt.textContent = 'Masuk'; return; }
+  err.textContent = '';
+  btn.disabled = false;
+  btnTxt.textContent = 'Masuk';
+  currentUser = tech;
+  userTickets = allData.filter(r => r['TECHNICIAN'] === tech);
+  const locs = [...new Set(userTickets.map(r => r['Loc']).filter(Boolean))];
+  document.getElementById('tb-name').textContent = tech;
+  document.getElementById('tb-loc').textContent = locs.join(', ') || 'Semua wilayah';
+  updateStats();
+  renderList();
+  renderMap();
+  show('screen-main');
+}
+
+async function refreshData() {
+  if (!currentUser) return;
+  showToast('Memuat ulang data...');
+  const ok = await loadSheetData();
+  if (!ok) { showToast('Gagal memuat data'); return; }
+  userTickets = allData.filter(r => r['TECHNICIAN'] === currentUser);
+  updateStats();
+  renderList();
+  renderMap();
+  showToast('Data diperbarui!');
+}
+
+function doLogout() {
+  currentUser = null;
+  userTickets = [];
+  localStatus = {};
+  document.getElementById('inp-pass').value = '';
+  document.getElementById('sel-tech').value = '';
+  show('screen-login');
+}
+
+function getStatus(t) { return localStatus[t.tsmtID] || t['Status']; }
+
+function updateStats() {
+  const open = userTickets.filter(t => getStatus(t) === 'Open').length;
+  const closed = userTickets.filter(t => getStatus(t) === 'Closed').length;
+  document.getElementById('st-total').textContent = userTickets.length;
+  document.getElementById('st-open').textContent = open;
+  document.getElementById('st-closed').textContent = closed;
+}
+
+function catClass(cat) {
+  if (!cat) return '';
+  if (cat.includes('Offline')) return 'cat-offline';
+  if (cat === 'Pickup') return 'cat-pickup';
+  if (cat.includes('Replenish')) return 'cat-replenish';
+  return 'cat-preventive';
+}
+
+function pbClass(pb) {
+  if (!pb) return '';
+  const n = parseInt(pb);
+  if (isNaN(n)) return '';
+  if (n <= 20) return 'pb-low';
+  if (n <= 50) return 'pb-mid';
+  return 'pb-ok';
+}
+
+function renderList() {
+  const fStatus = document.getElementById('filt-status').value;
+  const fCat = document.getElementById('filt-cat').value;
+  const tickets = userTickets.filter(t => {
+    if (fStatus && getStatus(t) !== fStatus) return false;
+    if (fCat && t['Issue Category'] !== fCat) return false;
+    return true;
+  });
+  const el = document.getElementById('ticket-list');
+  if (!tickets.length) {
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-inbox" style="font-size:32px;display:block;margin-bottom:8px" aria-hidden="true"></i>Tidak ada tiket</div>';
+    return;
+  }
+  el.innerHTML = tickets.map(t => {
+    const st = getStatus(t);
+    const pb = t['currentPB'];
+    return `<div class="ticket-card" onclick="openDetail('${escH(t.tsmtID)}')">
+      <div class="tc-head">
+        <div class="tc-name">${escH(t['Terminal Name'])}</div>
+        <span class="status-badge ${st === 'Open' ? 'badge-open' : 'badge-closed'}">${st}</span>
+      </div>
+      <div class="tc-meta">
+        <span class="tc-tag ${catClass(t['Issue Category'])}"><i class="ti ti-alert-circle" style="font-size:12px" aria-hidden="true"></i>${escH(t['Issue Category'])}</span>
+        ${t['Loc'] ? `<span class="tc-tag"><i class="ti ti-map-pin" style="font-size:12px" aria-hidden="true"></i>${escH(t['Loc'])}</span>` : ''}
+        ${pb ? `<span class="tc-tag ${pbClass(pb)}"><i class="ti ti-battery" style="font-size:12px" aria-hidden="true"></i>${escH(pb)}</span>` : ''}
+        <span class="tc-tag"><i class="ti ti-wifi" style="font-size:12px" aria-hidden="true"></i>${escH(t['oVo'] || '-')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMap() {
+  const openT = userTickets.filter(t => getStatus(t) === 'Open' && t['Latlong']).slice(0, 12);
+  const el = document.getElementById('map-pins');
+  if (!openT.length) { el.innerHTML = '<div class="empty-state" style="grid-column:span 2">Semua tiket sudah closed!</div>'; return; }
+  el.innerHTML = openT.map(t => `
+    <div class="map-pin" onclick="openDetail('${escH(t.tsmtID)}')">
+      <div class="map-pin-name">${escH(t['Terminal Name'].substring(0, 38))}${t['Terminal Name'].length > 38 ? '…' : ''}</div>
+      <div class="map-pin-cat ${catClass(t['Issue Category'])}">${escH(t['Issue Category'])}</div>
+    </div>`).join('');
+}
+
+function openDetail(id) {
+  const t = userTickets.find(x => x.tsmtID === id);
+  if (!t) return;
+  const st = getStatus(t);
+  const sol = localSolution[id] || '';
+  const icat = localIssueCat[id] || '';
+  const parts = (t['Latlong'] || '').split(',');
+  const hasCoord = parts.length === 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]));
+  const mapsUrl = hasCoord ? `https://www.google.com/maps/search/?api=1&query=${parts[0].trim()},${parts[1].trim()}` : '';
+
+  document.getElementById('detail-wrap').innerHTML = `
+    <div style="padding:12px 0 8px">
+      <span style="font-size:13px;color:var(--color-text-secondary);cursor:pointer" onclick="showMain()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Kembali</span>
+    </div>
+    <div class="detail-card">
+      <div class="detail-title">${escH(t['Terminal Name'])}</div>
+      <div class="detail-id">${escH(t.tsmtID)}</div>
+      <div class="detail-rows">
+        <div class="detail-row"><span class="dr-label">Status</span><span class="status-badge ${st === 'Open' ? 'badge-open' : 'badge-closed'}">${st}</span></div>
+        <div class="detail-row"><span class="dr-label">Kategori</span><span class="dr-val ${catClass(t['Issue Category'])}">${escH(t['Issue Category'])}</span></div>
+        <div class="detail-row"><span class="dr-label">Terminal ID</span><span class="dr-val" style="font-size:11px;font-family:var(--font-mono)">${escH(t['Terminal ID'])}</span></div>
+        <div class="detail-row"><span class="dr-label">Lokasi</span><span class="dr-val">${escH(t['Loc'] || '-')}</span></div>
+        <div class="detail-row"><span class="dr-label">oVo</span><span class="dr-val">${escH(t['oVo'] || '-')}</span></div>
+        ${t['currentPB'] ? `<div class="detail-row"><span class="dr-label">PB saat ini</span><span class="dr-val ${pbClass(t['currentPB'])}">${escH(t['currentPB'])}</span></div>` : ''}
+        <div class="detail-row"><span class="dr-label">Assign date</span><span class="dr-val">${escH(t['AssignDate'] || '-')}</span></div>
+        <div class="detail-row"><span class="dr-label">Tier</span><span class="dr-val">${escH(String(t['Tier'] || '-'))}</span></div>
+      </div>
+    </div>
+    <p class="section-title"><i class="ti ti-clipboard-list" style="font-size:14px;vertical-align:-2px" aria-hidden="true"></i> Laporan & Tindakan</p>
+    <div class="detail-card">
+      ${st === 'Closed' ? `<div class="already-closed"><i class="ti ti-check" aria-hidden="true"></i> Tiket sudah Closed</div>` : ''}
+      <div class="form-group">
+        <label>Kategori issue ditemukan</label>
+        <select id="inp-icat" ${st === 'Closed' ? 'disabled' : ''}>
+          <option value="" ${!icat?'selected':''}>-- Pilih --</option>
+          <option value="Connection" ${icat==='Connection'?'selected':''}>Connection</option>
+          <option value="Hardware" ${icat==='Hardware'?'selected':''}>Hardware</option>
+          <option value="Software" ${icat==='Software'?'selected':''}>Software</option>
+          <option value="Power" ${icat==='Power'?'selected':''}>Power</option>
+          <option value="Others" ${icat==='Others'?'selected':''}>Others</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Solusi / tindakan</label>
+        <textarea id="inp-sol" placeholder="Tulis solusi..." ${st === 'Closed' ? 'disabled' : ''}>${escH(sol)}</textarea>
+      </div>
+      ${st !== 'Closed' ? `<button class="btn-close" onclick="closeTicket('${escH(id)}')"><i class="ti ti-check" aria-hidden="true"></i> Tutup Tiket</button>` : ''}
+      <div class="action-btns" style="margin-top:10px">
+        ${t['Link'] ? `<a class="btn-link" href="${escH(t['Link'])}" target="_blank"><i class="ti ti-external-link" style="font-size:14px" aria-hidden="true"></i> Form Report</a>` : ''}
+        ${t['Ops_apps'] ? `<a class="btn-link" href="${escH(t['Ops_apps'])}" target="_blank"><i class="ti ti-device-laptop" style="font-size:14px" aria-hidden="true"></i> Ops Apps</a>` : ''}
+      </div>
+      ${mapsUrl ? `<button class="btn-map" onclick="openLink('${mapsUrl}')"><i class="ti ti-map-pin" style="font-size:14px" aria-hidden="true"></i> Buka lokasi di Maps</button>` : ''}
+    </div>`;
+  show('screen-detail');
+}
+
+function closeTicket(id) {
+  const cat = document.getElementById('inp-icat').value;
+  const sol = document.getElementById('inp-sol').value;
+  if (!cat) { showToast('Pilih kategori issue dulu'); return; }
+  localStatus[id] = 'Closed';
+  localIssueCat[id] = cat;
+  localSolution[id] = sol;
+  updateStats();
+  showToast('Tiket berhasil ditutup!');
+  setTimeout(() => openDetail(id), 300);
+}
+
+function openAllMaps() {
+  const open = userTickets.filter(t => getStatus(t) === 'Open' && t['Latlong']);
+  if (!open.length) { showToast('Tidak ada tiket open'); return; }
+  const parts = open[0]['Latlong'].split(',');
+  if (parts.length === 2) openLink(`https://www.google.com/maps/search/?api=1&query=${parts[0].trim()},${parts[1].trim()}`);
+}
+
+function showMain() { renderList(); renderMap(); show('screen-main'); }
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function escH(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+loadSheetData();
+</script>
